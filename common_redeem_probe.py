@@ -142,7 +142,14 @@ def get_member_token(cfg, sso_log, proxy, which="account", ticket=None):
         MEMBER_TOKEN_URL, json=body, headers=headers, proxies=proxies, timeout=30
     )
     if r.status_code != 200:
-        raise RuntimeError("MemberToken HTTP %s: %s" % (r.status_code, r.text[:300]))
+        raise RuntimeError(
+            "MemberToken HTTP %s: %s (Retry-After=%s)"
+            % (
+                r.status_code,
+                r.text[:300],
+                r.headers.get("Retry-After", "none"),
+            )
+        )
     try:
         j = r.json()
     except Exception:
@@ -240,6 +247,7 @@ def main():
     ap.add_argument("--sso-log", default="")
     ap.add_argument("--member-token", default="")
     ap.add_argument("--refresh-token", action="store_true")
+    ap.add_argument("--token-which", choices=["account", "oauth"], default="account")
     ap.add_argument("--proxy", default="")
     ap.add_argument("--redeem-url", default=REDEEM_URL)
     ap.add_argument("--timeout", type=int, default=30)
@@ -298,7 +306,9 @@ def main():
             return 2
         print("SSO:", sso)
         try:
-            token, _ = get_member_token(cfg, sso, args.proxy)
+            token, _ = get_member_token(
+                cfg, sso, args.proxy, which=args.token_which
+            )
         except Exception as e:
             print("MemberToken failed:", e)
             return 3
