@@ -1,108 +1,119 @@
 # Redeem Console
 
-本地 Windows 控制台：查询设备券类型、切换注入的 SN/机型、执行兑换 worker，并在成功后抓取 Google 激活链接。
+Konsol Windows lokal: mengecek jenis kupon perangkat, mengganti SN/model yang disuntikkan, menjalankan worker redeem, dan mengambil link aktivasi Google setelah berhasil.
 
-> **仅供本地研究/学习。** SN 伪装、优惠券自动化可能违反 ASUS/Google 条款及当地法律。
-> 请只在**你本人拥有**的设备上、遵守相关条款的前提下使用；不要公开或分享 SN、CN、账号、激活链接、日志或密钥。
-> 本项目与 ASUS/Google 无任何关联。
+> **Hanya untuk riset/pembelajaran lokal.** Penyamaran SN dan otomatisasi kupon dapat melanggar ketentuan ASUS/Google serta hukum setempat.
+> Gunakan hanya pada **perangkat yang benar-benar kamu miliki** dan dengan mematuhi ketentuan yang berlaku; jangan mempublikasikan atau membagikan SN, CN, akun, link aktivasi, log, maupun kunci.
+> Proyek ini tidak berafiliasi dengan ASUS maupun Google.
 
-## 用途
+## Tujuan
 
-本项目用于在**你本人拥有的设备**上，使用该设备的 `SN / 型号 / CN` 查询券类型，并在官方兑换流程中抓取激活链接；不会自动激活订阅。
+Proyek ini dipakai pada **perangkat yang kamu miliki sendiri** untuk mengecek jenis kupon memakai `SN / Model / CN` perangkat itu, dan mengambil link aktivasi lewat alur redeem resmi; **tidak** mengaktifkan langganan secara otomatis.
 
-请勿用于冒用他人设备、批量刷券、绕过服务条款或任何违法用途。
+Jangan dipakai untuk menyamar sebagai perangkat orang lain, menebus kupon secara massal, mengakali ketentuan layanan, atau tujuan ilegal apa pun.
 
-## 组成
+## Komposisi
 
-| 文件 | 作用 |
+| File | Fungsi |
 |---|---|
-| `myasus_dashboard.py` | 本地控制台（`127.0.0.1:8765`）：状态、Probe、切号、开始/暂停兑换、日志、最近链接 |
-| `myasus_daemon.py` | 注入守护器：单实例、开机自启、监控/重启注入引擎 |
-| `auto_inject.py` | 注入引擎：定位 `UserCenterPluginModel`，写入 `CurrentDeviceSN/Model` |
-| `redeem_loop.ps1` | UI 自动化 worker：点 Redeem、填 CN、提交；成功后抓剪贴板、保存链接、停止 |
-| `common_validate_probe.py` | 可选 Probe：直接请求 `CommonValidate`，返回 Plus/Pro |
-| `watch_all_models.py` | 可选多实例看守器：App 新建 `UserCenterPluginModel` 时保持所有实例 |
-| `KV_EXTRACT.md` / `kv_extract.example.json` | 可选 Probe 配置说明与脱敏模板；真实 `kv_extract.json` 不入库 |
+| `myasus_dashboard.py` | Konsol lokal (`127.0.0.1:8765`): status, Probe, ganti target, mulai/jeda redeem, log, link terbaru |
+| `myasus_daemon.py` | Daemon injeksi: instance tunggal, autostart, memantau/me-restart engine injeksi |
+| `auto_inject.py` | Engine injeksi: mencari `UserCenterPluginModel`, menulis `CurrentDeviceSN/Model` |
+| `redeem_loop.ps1` | Worker otomasi UI: klik Redeem, isi CN, submit; setelah sukses membaca clipboard, menyimpan link, lalu berhenti |
+| `common_validate_probe.py` | Probe opsional: request langsung ke `CommonValidate`, mengembalikan Plus/Pro |
+| `watch_all_models.py` | Penjaga multi-instance opsional: menjaga semua instance saat App membuat `UserCenterPluginModel` baru |
+| `KV_EXTRACT.md` / `kv_extract.example.json` | Petunjuk konfigurasi Probe opsional dan template tanpa data sensitif; `kv_extract.json` asli tidak masuk repositori |
 
-## 环境
+## Lingkungan
 
-- Windows 10/11，MyASUS 4.0.82.0（其他版本的内存布局/控件 ID 可能变化）。
-- Python 3.11、Windows PowerShell。
-- 必须与 MyASUS 同一登录会话运行；不是 Windows 服务。
-- 控制台只绑定 `127.0.0.1`，不要暴露到局域网/公网。
+- Windows 10/11, MyASUS 4.0.82.0 (versi lain bisa mengubah layout memori/ID kontrol).
+- Python 3.11, Windows PowerShell.
+- Harus dijalankan dalam **session login yang sama** dengan MyASUS; bukan Windows Service.
+- Konsol hanya bind ke `127.0.0.1`; jangan diekspos ke LAN/internet.
 
-## 安装
+## Instalasi
 
 ```powershell
 python -m pip install -r requirements.txt
 
-# 可选：安装开机自启并启动注入守护器
+# Opsional: pasang autostart dan jalankan daemon injeksi
 python myasus_daemon.py install
 
-# 启动控制台
+# Jalankan konsol
 python myasus_dashboard.py --port 8765
 ```
 
-打开 `http://127.0.0.1:8765`。
+Buka `http://127.0.0.1:8765`.
 
-## Probe 配置（可选）
+### Mulai cepat: sekali jalan tanpa autostart (disarankan)
 
-`common_validate_probe.py` / `member_token_probe.py` 需要 `kv_extract.json`。仓库只提供脱敏模板 `kv_extract.example.json` 和说明 `KV_EXTRACT.md`；真实值必须从你自己本机的 MyASUS 客户端提取，不能提交。
+Kalau kamu tidak ingin ada daemon maupun autostart, jalankan engine langsung dengan durasi terbatas:
 
-没有 `kv_extract.json` 时，`/api/probe` 会失败，但切号、UI worker、链接抓取不受影响。
+```powershell
+python -m pip install -r requirements.txt
+python auto_inject.py --sn <SN> --model-override <MODEL> --duration 120 --launch
+```
 
-## 工作流
+`--duration` satuan detik; `0` berarti selamanya. `--launch` menyalakan MyASUS kalau belum berjalan. Setelah selesai, hapus artefak runtime `*.log`, `daemon_config.json`, `activation_link_*.txt`, dan `kv_extract.json` bila tidak dipakai.
 
-1. **Probe（可选）**：输入 `SN + 型号`，点“查询券类型”。
-   - `Gemini_AI_Pro` → Pro；
-   - `Google_AI_Plus` → Plus；
-   - `RedeemState=1` 可兑换；`2` 已兑换/已领取；`4` 异常/中断（可重试）；其他值按锁定/异常处理。
-2. **切换目标**：输入 `SN + 型号 + CN`，点“切换目标”。
-3. **确认券页**：MyASUS 会员中心 → Member exclusive coupons，确认显示目标券。
-4. **开始兑换**：设置间隔、次数（0=无限）、提交前停留，点“开始兑换”。
-5. **等待成功**：worker 检测到 `Redemption successful` 会自动停止，并：
-   - 在 `redeem_loop.log` 写 `ACTIVATION_LINK=...`；
-   - 保存 `activation_link_<SN>.txt`；
-   - 页面“最近激活链接”显示并可复制。
-6. **不要自动激活**：链接只做捕获；Google 登录、绑卡、Subscribe 由用户手动完成。
+## Konfigurasi Probe (opsional)
+
+`common_validate_probe.py` / `member_token_probe.py` membutuhkan `kv_extract.json`. Repositori hanya menyediakan template tanpa data sensitif `kv_extract.example.json` dan petunjuk `KV_EXTRACT.md`; nilai asli **harus diambil dari client MyASUS di mesinmu sendiri** dan jangan pernah di-commit.
+
+Tanpa `kv_extract.json`, `/api/probe` akan gagal, tetapi ganti target, worker UI, dan pengambilan link tetap berfungsi.
+
+## Alur kerja
+
+1. **Probe (opsional)**: isi `SN + Model`, klik "Cek jenis kupon".
+   - `Gemini_AI_Pro` → Pro;
+   - `Google_AI_Plus` → Plus;
+   - `RedeemState=1` bisa ditebus; `2` sudah ditebus/diklaim; `4` abnormal/terganggu (bisa dicoba lagi); nilai lain ditangani sebagai terkunci/abnormal.
+2. **Ganti target**: isi `SN + Model + CN`, klik "Ganti target".
+3. **Cek halaman kupon**: MyASUS → Member Center → Member exclusive coupons, pastikan kupon target tampil.
+4. **Mulai redeem**: atur jeda, jumlah (`0` = tanpa batas), tunda sebelum submit, lalu klik "Mulai redeem".
+5. **Tunggu sukses**: worker mendeteksi `Redemption successful` akan berhenti otomatis, lalu:
+   - menulis `ACTIVATION_LINK=...` ke `redeem_loop.log`;
+   - menyimpan `activation_link_<SN>.txt`;
+   - panel "Link aktivasi terbaru" menampilkannya dan bisa disalin.
+6. **Jangan mengaktifkan otomatis**: link hanya diambil; login Google, ikat kartu, dan Subscribe tetap dilakukan manual oleh kamu.
 
 ## API
 
-| 方法 | 路径 | 说明 |
+| Metode | Path | Fungsi |
 |---|---|---|
-| GET | `/api/status` | 守护器/引擎/App/worker/配置/统计/最近链接 |
-| GET | `/api/logs?name=redeem&tail=100` | 日志（`redeem` / `daemon` / `dashboard`） |
-| POST | `/api/probe` | `{sn, model}` → 券类型 + `redeem_state` |
-| POST | `/api/switch` | `{sn, model, cn}` → 切注入目标 |
-| POST | `/api/redeem/start` | `{interval, attempts, submitDelay}` → 启动 worker |
-| POST | `/api/redeem/stop` | 暂停 worker |
-| POST | `/api/daemon/start` / `/api/daemon/stop` | 启停守护器 |
-| POST | `/api/logs/clear` | 清空 `redeem_loop.log` |
+| GET | `/api/status` | daemon/engine/App/worker/konfigurasi/statistik/link terbaru |
+| GET | `/api/logs?name=redeem&tail=100` | log (`redeem` / `daemon` / `dashboard`) |
+| POST | `/api/probe` | `{sn, model}` → jenis kupon + `redeem_state` |
+| POST | `/api/switch` | `{sn, model, cn}` → ganti target injeksi |
+| POST | `/api/redeem/start` | `{interval, attempts, submitDelay}` → mulai worker |
+| POST | `/api/redeem/stop` | jedakan worker |
+| POST | `/api/daemon/start` / `/api/daemon/stop` | mulai/hentikan daemon |
+| POST | `/api/logs/clear` | kosongkan `redeem_loop.log` |
 
-## 不包含的内容
+## Yang tidak disertakan
 
-- `kv_extract.json`：ASUS App 的 KVBox/RSA/ApiSecret，用于 Probe；**不包含在本仓库**。格式见 `kv_extract.example.json`，说明见 `KV_EXTRACT.md`；没有它时 `/api/probe` 会失败，控制台其余功能不受影响。
-- `daemon_config.json`、日志、`activation_link_*.txt`、`appsettings*`、`member_token*`、个人设备表/SN/CN/链接。
+- `kv_extract.json`: KVBox/RSA/ApiSecret dari App ASUS untuk Probe; **tidak ada di repositori ini**. Format ada di `kv_extract.example.json`, petunjuk di `KV_EXTRACT.md`; tanpa itu `/api/probe` gagal, fungsi konsol lainnya tidak terpengaruh.
+- `daemon_config.json`, log, `activation_link_*.txt`, `appsettings*`, `member_token*`, tabel perangkat pribadi/SN/CN/link.
 
-## 已知限制
+## Keterbatasan yang diketahui
 
-- MyASUS 可能在进入 User Center 时新建 `UserCenterPluginModel`（`CurrentDeviceSN` 为空）；注入引擎只盯一个实例时券页可能显示 “no events”。可运行 `watch_all_models.py` 或重启引擎后重新扫描。
-- UI 自动化依赖控件名称/AutomationId；MyASUS 更新后可能失效。
-- `Member/Token` 可能按账号/接口限流（429）；不要无间隔硬刷，必要时暂停后重试。
-- Probe 依赖 ASUS App 内部接口/密钥，可能随版本失效。
+- MyASUS bisa membuat `UserCenterPluginModel` baru saat masuk User Center (`CurrentDeviceSN` kosong); kalau engine hanya memantau satu instance, halaman kupon bisa menampilkan "no events". Jalankan `watch_all_models.py` atau restart engine lalu pindai ulang.
+- Otomasi UI bergantung pada nama kontrol/AutomationId; bisa rusak setelah MyASUS diperbarui.
+- `Member/Token` bisa dilimit per akun/endpoint (429); jangan memaksa tanpa jeda, jedakan dan coba lagi nanti.
+- Probe bergantung pada endpoint/kunci internal App ASUS dan bisa mati saat versi berubah.
 
-## GitHub 发布风险
+## Risiko publikasi di GitHub
 
-- GitHub 不会预先审核仓库，但 ASUS/Google 的投诉、abuse 举报、DMCA/商标/ToS 问题可能导致仓库被 disable，严重时账号有风险。
-- 只在 README 写“用自己设备”**不能改变工具行为**：如果真是自己的设备且 SN 对得上，就不需要注入器。
-- **不要提交** `kv_extract.json`、真实 SN/CN、账号、激活链接、日志、配置。
-- 建议先用 **private repo** 试水；public 前把仓库名/描述做得中性，不要使用 ASUS/Google 商标或 logo，并保留 `DISCLAIMER.md`。
-- 这不是法律建议；发布前请自行评估当地法律与 ASUS/Google 条款。
+- GitHub tidak menyaring repositori terlebih dahulu, tetapi komplain ASUS/Google, laporan abuse, DMCA/merek/ToS bisa membuat repositori di-disable; pada kasus serius akun bisa terkena risiko.
+- Menulis "pakai perangkat sendiri" di README **tidak mengubah perilaku tool**: kalau benar perangkat sendiri dan SN cocok, injector tidak diperlukan.
+- **Jangan commit** `kv_extract.json`, SN/CN asli, akun, link aktivasi, log, atau konfigurasi.
+- Sebaiknya coba dulu dengan **repo private**; sebelum publik, buat nama/deskripsi netral, jangan pakai logo/merek ASUS/Google, dan pertahankan `DISCLAIMER.md`.
+- Ini bukan nasihat hukum; evaluasi sendiri hukum setempat serta ketentuan ASUS/Google sebelum mempublikasikan.
 
-## 许可
+## Lisensi
 
-本仓库未附带许可证。发布前请选择适合的许可证（如 MIT/Apache-2.0），并理解许可证不能覆盖第三方服务条款或法律限制。
+Repositori ini tidak menyertakan lisensi. Sebelum dipublikasikan, pilih lisensi yang sesuai (mis. MIT/Apache-2.0) dan pahami bahwa lisensi tidak menimpa ketentuan layanan pihak ketiga maupun batas hukum.
 
-## 友链
+## Tautan
 
-- [LINUX DO](https://linux.do/)：开放的开发者社区，本项目在此发布与交流。
+- [LINUX DO](https://linux.do/): komunitas developer terbuka; proyek ini diposting dan didiskusikan di sana.

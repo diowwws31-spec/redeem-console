@@ -199,9 +199,9 @@ def last_activation_link():
 
 def probe(sn, model):
     if not sn:
-        return {"ok": False, "error": "SN 不能为空"}
+        return {"ok": False, "error": "SN tidak boleh kosong"}
     if not os.path.exists(PROBE_SCRIPT):
-        return {"ok": False, "error": "common_validate_probe.py 不存在"}
+        return {"ok": False, "error": "common_validate_probe.py tidak ditemukan"}
     exe = PYTHON if os.path.exists(PYTHON) else sys.executable
     cmd = [exe, PROBE_SCRIPT, "--sn", sn]
     if model:
@@ -278,7 +278,7 @@ def start_worker(interval=0.3, attempts=0, submit_delay=0.8):
     cfg = load_cfg()
     sn, model, cn = cfg.get("sn", ""), cfg.get("model", ""), cfg.get("cn", "")
     if not sn or not cn:
-        return {"ok": False, "error": "daemon_config.json 里没有 SN 或 CN"}
+        return {"ok": False, "error": "Tidak ada SN atau CN di daemon_config.json"}
     wpid = read_pid(REDEEM_PID)
     if wpid and pid_alive(wpid):
         return {"ok": False, "error": "worker already running pid=%s" % wpid}
@@ -366,7 +366,7 @@ def stop_worker():
 
 def switch(sn, model, cn):
     if not sn or not model or not cn:
-        return {"ok": False, "error": "SN / MODEL / CN 不能为空"}
+        return {"ok": False, "error": "SN / MODEL / CN tidak boleh kosong"}
     stop_worker()
     cmd = [
         sys.executable,
@@ -428,7 +428,7 @@ def clear_log():
 
 
 HTML = r'''<!doctype html>
-<html lang="zh-CN">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -465,69 +465,69 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <body>
 <div class="wrap">
   <h1>Redeem Console</h1>
-  <div class="sub">仅本机 <span class="mono">127.0.0.1</span> · 注入守护 + 连续兑换 worker</div>
+  <div class="sub">Hanya lokal <span class="mono">127.0.0.1</span> · Daemon injeksi + worker redeem berulang</div>
 
   <div class="grid">
     <div class="card"><div class="k">MyASUS</div><div class="v" id="app">-</div></div>
-    <div class="card"><div class="k">守护器</div><div class="v" id="daemon">-</div></div>
-    <div class="card"><div class="k">注入引擎</div><div class="v" id="engine">-</div></div>
-    <div class="card"><div class="k">兑换 Worker</div><div class="v" id="worker">-</div></div>
+    <div class="card"><div class="k">Daemon</div><div class="v" id="daemon">-</div></div>
+    <div class="card"><div class="k">Engine injeksi</div><div class="v" id="engine">-</div></div>
+    <div class="card"><div class="k">Worker redeem</div><div class="v" id="worker">-</div></div>
   </div>
 
   <div class="panel">
     <div class="row">
-      <span>当前目标：</span><span class="mono" id="active">-</span>
+      <span>Target saat ini:</span><span class="mono" id="active">-</span>
     </div>
     <div class="row" style="margin-top:10px">
-      <span>Attempts <b id="attempts">0</b></span>
-      <span>Failures <b id="failures">0</b></span>
+      <span>Percobaan <b id="attempts">0</b></span>
+      <span>Kegagalan <b id="failures">0</b></span>
       <span>Interval <b id="interval">-</b></span>
     </div>
     <div class="row" style="margin-top:8px">
       <span class="mono" id="last">-</span>
     </div>
     <div class="row" style="margin-top:8px">
-      <span>最近激活链接：</span><span class="mono" id="lastLink" style="word-break:break-all">暂无</span>
-      <button onclick="copyLink()">复制</button>
+      <span>Link aktivasi terbaru:</span><span class="mono" id="lastLink" style="word-break:break-all">Belum ada</span>
+      <button onclick="copyLink()">Salin</button>
     </div>
   </div>
 
   <div class="panel">
     <div class="row">
-      <b>券类型查询（Probe）</b>
+      <b>Cek jenis kupon (Probe)</b>
       <label>SN</label><input id="probeSn" placeholder="SN" style="width:190px">
-      <label>型号</label><input id="probeModel" placeholder="MODEL" style="width:120px">
-      <button onclick="probeCoupon()">查询券类型</button>
+      <label>Model</label><input id="probeModel" placeholder="MODEL" style="width:120px">
+      <button onclick="probeCoupon()">Cek jenis kupon</button>
       <span id="probeResult" class="mono">-</span>
     </div>
-    <div class="hint">只读查询，不会兑换；Pro → Gemini_AI_Pro，Plus → Google_AI_Plus。</div>
+    <div class="hint">Pemeriksaan hanya-baca, tidak menebus; Pro → Gemini_AI_Pro, Plus → Google_AI_Plus.</div>
   </div>
 
   <div class="split">
     <div class="panel">
       <div class="row">
-        <label>间隔(秒)</label><input id="intv" type="number" min="0.1" max="10" step="0.1" value="0.3" style="width:90px">
-        <label>次数(0=无限)</label><input id="attemptsInput" type="number" min="0" max="100000" step="1" value="0" style="width:100px">
-        <label>提交前停留(秒)</label><input id="submitDelay" type="number" min="0.1" max="5" step="0.1" value="0.8" style="width:100px">
-        <button class="primary" onclick="startRedeem()">开始兑换</button>
-        <button class="danger" onclick="stopRedeem()">暂停兑换</button>
-        <button onclick="clearLog()">清空日志</button>
+        <label>Jeda (detik)</label><input id="intv" type="number" min="0.1" max="10" step="0.1" value="0.3" style="width:90px">
+        <label>Jumlah (0 = tanpa batas)</label><input id="attemptsInput" type="number" min="0" max="100000" step="1" value="0" style="width:100px">
+        <label>Tunda sebelum submit (detik)</label><input id="submitDelay" type="number" min="0.1" max="5" step="0.1" value="0.8" style="width:100px">
+        <button class="primary" onclick="startRedeem()">Mulai redeem</button>
+        <button class="danger" onclick="stopRedeem()">Jeda redeem</button>
+        <button onclick="clearLog()">Hapus log</button>
       </div>
-      <div class="hint">间隔是每次失败后的等待；实际每次约 1–2 秒（受 App UI 响应限制）。间隔过小会加速触发 ASUS 限流。</div>
+      <div class="hint">Jeda adalah tunggu setelah tiap kegagalan; tiap percobaan ±1-2 detik (tergantung respons UI app). Jeda terlalu kecil mempercepat kena pembatasan (rate limit) ASUS.</div>
       <div class="row" style="margin-top:14px">
         <label>SN</label><input id="sn" placeholder="SN" style="width:190px">
-        <label>型号</label><input id="model" placeholder="MODEL" style="width:120px">
+        <label>Model</label><input id="model" placeholder="MODEL" style="width:120px">
         <label>CN</label><input id="cn" placeholder="CN" style="width:80px">
-        <button onclick="doSwitch()">切换目标</button>
+        <button onclick="doSwitch()">Ganti target</button>
       </div>
       <div class="row" style="margin-top:10px">
-        <button onclick="post('/api/daemon/start',{})">启动守护</button>
-        <button onclick="post('/api/daemon/stop',{})">停止守护</button>
+        <button onclick="post('/api/daemon/start',{})">Mulai daemon</button>
+        <button onclick="post('/api/daemon/stop',{})">Hentikan daemon</button>
       </div>
-      <div class="hint">切换目标会先暂停 worker；守护器约 2 秒内重启注入引擎。</div>
+      <div class="hint">Mengganti target akan menghentikan worker dulu; daemon me-restart engine injeksi dalam ~2 detik.</div>
     </div>
     <div class="panel">
-      <div class="row"><b>实时日志</b><span class="hint" id="logHint"></span></div>
+      <div class="row"><b>Log langsung</b><span class="hint" id="logHint"></span></div>
       <pre id="log" class="mono"></pre>
     </div>
   </div>
@@ -538,19 +538,19 @@ let filled = false;
 async function refresh(){
   try{
     const s = await (await fetch('/api/status', {cache:'no-store'})).json();
-    $('app').textContent = s.app.pids.length ? s.app.pids.join(', ') : '未运行';
-    $('daemon').textContent = s.daemon.running ? s.daemon.pid : '未运行';
+    $('app').textContent = s.app.pids.length ? s.app.pids.join(', ') : 'Tidak jalan';
+    $('daemon').textContent = s.daemon.running ? s.daemon.pid : 'Tidak jalan';
     $('daemon').className = 'v ' + (s.daemon.running ? 'ok' : 'bad');
-    $('engine').textContent = s.engine.running ? s.engine.pid : '未运行';
+    $('engine').textContent = s.engine.running ? s.engine.pid : 'Tidak jalan';
     $('engine').className = 'v ' + (s.engine.running ? 'ok' : 'bad');
-    $('worker').textContent = s.worker.running ? s.worker.pid : '已暂停';
+    $('worker').textContent = s.worker.running ? s.worker.pid : 'Dijeda';
     $('worker').className = 'v ' + (s.worker.running ? 'ok' : 'bad');
     $('active').textContent = s.config.sn + ' / ' + s.config.model + ' / ' + s.config.cn;
     $('attempts').textContent = s.stats.attempts;
     $('failures').textContent = s.stats.failures;
     $('interval').textContent = s.stats.interval == null ? '-' : s.stats.interval + 's';
     $('last').textContent = s.stats.last || '-';
-    $('lastLink').textContent = s.last_link || '暂无';
+    $('lastLink').textContent = s.last_link || 'Belum ada';
     if(!filled){
       if(!$('sn').value) $('sn').value = s.config.sn;
       if(!$('model').value) $('model').value = s.config.model;
@@ -565,16 +565,16 @@ async function refresh(){
     pre.textContent = log;
     if(atBottom) pre.scrollTop = pre.scrollHeight;
   }catch(e){
-    $('last').textContent = '连接失败：' + e;
+    $('last').textContent = 'Gagal terhubung: ' + e;
   }
 }
 async function post(path, body){
   try{
     const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})});
     const j = await r.json();
-    if(!j.ok) alert(j.error || j.output || '操作失败');
+    if(!j.ok) alert(j.error || j.output || 'Operasi gagal');
     refresh();
-  }catch(e){ alert('请求失败：' + e); }
+  }catch(e){ alert('Permintaan gagal: ' + e); }
 }
 function startRedeem(){
   const interval = parseFloat($('intv').value) || 0.3;
@@ -589,20 +589,20 @@ function doSwitch(){
 }
 async function probeCoupon(){
   const sn=$('probeSn').value.trim(), model=$('probeModel').value.trim();
-  $('probeResult').textContent='查询中...';
+  $('probeResult').textContent='Mencari...';
   try{
     const r=await fetch('/api/probe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sn,model})});
     const j=await r.json();
-    if(!j.ok){ $('probeResult').textContent='失败: '+(j.error||j.raw||'unknown'); return; }
-    $('probeResult').textContent=(j.event_keys.join(', ')||'无券') + (j.redeem_state != null ? ' (RedeemState=' + j.redeem_state + ')' : '');
+    if(!j.ok){ $('probeResult').textContent='Gagal: '+(j.error||j.raw||'tidak diketahui'); return; }
+    $('probeResult').textContent=(j.event_keys.join(', ')||'Tidak ada kupon') + (j.redeem_state != null ? ' (RedeemState=' + j.redeem_state + ')' : '');
     if(!$('sn').value) $('sn').value=sn;
     if(!$('model').value) $('model').value=model;
-  }catch(e){ $('probeResult').textContent='请求失败: '+e; }
+  }catch(e){ $('probeResult').textContent='Permintaan gagal: '+e; }
 }
 function copyLink(){
   const t=$('lastLink').textContent;
-  if(!t || t==='暂无'){ alert('还没有激活链接'); return; }
-  navigator.clipboard.writeText(t).then(()=>alert('已复制'),()=>alert('复制失败'));
+  if(!t || t==='Belum ada'){ alert('Belum ada link aktivasi'); return; }
+  navigator.clipboard.writeText(t).then(()=>alert('Tersalin'),()=>alert('Gagal menyalin'));
 }
 setInterval(refresh, 1000);
 refresh();

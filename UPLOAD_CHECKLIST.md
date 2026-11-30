@@ -1,22 +1,22 @@
-# 上传前检查清单
+# Daftar pemeriksaan sebelum upload
 
-## 1. 不能提交的文件
+## 1. File yang tidak boleh di-commit
 
-- [ ] `kv_extract.json`（ASUS App 密钥）
-- [ ] `daemon_config.json`（真实 SN/CN）
+- [ ] `kv_extract.json` (kunci App ASUS)
+- [ ] `daemon_config.json` (SN/CN asli)
 - [ ] `*.log` / `*.log.old`
 - [ ] `activation_link_*.txt`
 - [ ] `redeem_link.private.txt`
 - [ ] `appsettings*`
 - [ ] `member_token*`
-- [ ] 设备表 / `待办.md` / `新建 文本文档.txt`
-- [ ] `tools/cecil/`、`tools/dnspy/`、`__pycache__/`、`*.pyc`
+- [ ] Tabel perangkat / `todo.md` / `Dokumen Teks Baru.txt`
+- [ ] `tools/cecil/`, `tools/dnspy/`, `__pycache__/`, `*.pyc`
 
-`kv_extract.example.json` 和 `KV_EXTRACT.md` 可以提交；提交前确认模板里只有占位符，没有真实 `kvbox_key`、`*_secret`、RSA 公钥。
+`kv_extract.example.json` dan `KV_EXTRACT.md` boleh di-commit; sebelum commit pastikan template hanya berisi placeholder, bukan `kvbox_key`, `*_secret`, atau kunci RSA asli.
 
-## 2. 提交前搜索个人信息
+## 2. Cari informasi pribadi sebelum commit
 
-在仓库根目录搜索（把示例换成你自己的值）：
+Di folder root repositori, cari (ganti contoh dengan nilai milikmu):
 
 ```powershell
 Get-ChildItem -Recurse -File | Select-String -Pattern `
@@ -24,9 +24,9 @@ Get-ChildItem -Recurse -File | Select-String -Pattern `
   '<YOUR_CN>','<YOUR_EMAIL>','<YOUR_LINK_DOMAIN>'
 ```
 
-应无结果。
+Hasilnya harus kosong.
 
-## 3. 代码检查
+## 3. Pemeriksaan kode
 
 ```powershell
 python -m py_compile myasus_daemon.py auto_inject.py myasus_dashboard.py common_validate_probe.py watch_all_models.py
@@ -34,11 +34,11 @@ $src = Get-Content -Raw redeem_loop.ps1
 [scriptblock]::Create($src) | Out-Null
 ```
 
-## 4. GitHub 设置
+## 4. Pengaturan GitHub
 
-- [ ] 先建 **private repo** 试运行；
-- [ ] 仓库名/描述保持中性，不使用 ASUS/Google logo/商标做名称；
-- [ ] 保留 `DISCLAIMER.md`；
-- [ ] 选择许可证（MIT/Apache-2.0 等）；
-- [ ] 确认 `.gitignore` 生效；
-- [ ] 理解 ASUS/Google 投诉或 GitHub abuse 举报可能导致仓库被 disable。
+- [ ] Buat dulu **repo private** untuk coba;
+- [ ] Nama/deskripsi repo tetap netral, jangan pakai logo/merek ASUS/Google sebagai nama;
+- [ ] Pertahankan `DISCLAIMER.md`;
+- [ ] Pilih lisensi (MIT/Apache-2.0, dll.);
+- [ ] Pastikan `.gitignore` berfungsi;
+- [ ] Pahami bahwa komplain ASUS/Google atau laporan abuse GitHub bisa membuat repo di-disable.

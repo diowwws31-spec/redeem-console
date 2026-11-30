@@ -1,12 +1,12 @@
-# Disclaimer
+# Penafian
 
-This project is provided for local research and educational purposes only.
+Proyek ini disediakan hanya untuk riset dan pembelajaran lokal.
 
-- Use it only on devices you personally own.
-- You are responsible for complying with ASUS, Google, and any other applicable terms of service, as well as local laws.
-- This project is not affiliated with, endorsed by, or sponsored by ASUS or Google.
-- The software is provided "as is", without warranty of any kind.
-- The authors are not responsible for account suspension, data loss, legal consequences, or any other damages.
-- Do not publish or share device serial numbers, check numbers (CN), account credentials, activation links, logs, configuration files, or extracted application secrets.
+- Gunakan hanya pada perangkat yang benar-benar kamu miliki.
+- Kamu bertanggung jawab mematuhi ketentuan layanan ASUS, Google, dan ketentuan lain yang berlaku, serta hukum setempat.
+- Proyek ini tidak berafiliasi dengan, didukung, atau disponsori oleh ASUS maupun Google.
+- Perangkat lunak disediakan **sebagaimana adanya**, tanpa jaminan apa pun.
+- Penulis tidak bertanggung jawab atas suspended-nya akun, kehilangan data, konsekuensi hukum, atau kerugian lain.
+- Jangan publikasikan atau bagikan nomor seri perangkat, check number (CN), kredensial akun, link aktivasi, log, file konfigurasi, maupun rahasia aplikasi yang diekstrak.
 
-If you are unsure whether your use is permitted, do not use or publish this project.
+Kalau kamu ragu apakah penggunaanmu diperbolehkan, jangan gunakan atau publikasikan proyek ini.

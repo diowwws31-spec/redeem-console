@@ -1,50 +1,56 @@
-# kv_extract.json 是什么
+# Apa itu `kv_extract.json`
 
-`kv_extract.json` 是**可选 Probe 的本地配置文件**，只存 ASUS MyASUS 客户端的协议常量；**不存**账号、SN、CN、邮箱、激活链接。
+`kv_extract.json` adalah **file konfigurasi lokal untuk Probe opsional**, berisi konstanta protokol dari client ASUS MyASUS; **tidak** berisi akun, SN, CN, email, maupun link aktivasi.
 
-没有它时：
+Tanpa file ini:
 
-- `/api/probe`、`common_validate_probe.py`、`member_token_probe.py` 不能直接请求 ASUS 接口；
-- 控制台切号、UI worker、兑换链接抓取仍然可用。
+- `/api/probe`, `common_validate_probe.py`, dan `member_token_probe.py` tidak bisa request langsung ke endpoint ASUS;
+- ganti target di konsol, worker UI, dan pengambilan link tetap berfungsi.
 
-## 格式
+## Format
 
-见 `kv_extract.example.json`。六个字段都是字符串：
+Lihat `kv_extract.example.json`. Enam field semuanya berupa string:
 
-| 字段 | 作用 | 大概长度/格式 |
+| Field | Fungsi | Perkiraan panjang/format |
 |---|---|---|
-| `kvbox_key` | KVBox 主密钥，用来派生 AES key/IV，解密下面三个 `*_secret` | 128 字符 |
-| `membertoken_secret` | `/Member/Token` 的加密凭据 blob | Base64，约 108 字符 |
-| `commonvalidate_secret` | `/Redeem/CommonValidate` 的加密凭据 blob | Base64，约 88 字符 |
-| `commonredeem_secret` | `/Redeem/CommonRedeem` 的加密凭据 blob（预留，当前 Probe 未用） | Base64，约 88 字符 |
-| `membertoken_rsa` | `/Member/Token` 的 RSA 公钥，XML `<RSAKeyValue>` | 约 415 字符 |
-| `commonvalidate_rsa` | `/Redeem/CommonValidate` 的 RSA 公钥，XML `<RSAKeyValue>` | 约 415 字符 |
+| `kvbox_key` | Kunci utama KVBox untuk menurunkan AES key/IV dan mendekripsi tiga `*_secret` di bawah | 128 karakter |
+| `membertoken_secret` | Blob kredensial terenkripsi untuk `/Member/Token` | Base64, ~108 karakter |
+| `commonvalidate_secret` | Blob kredensial terenkripsi untuk `/Redeem/CommonValidate` | Base64, ~88 karakter |
+| `commonredeem_secret` | Blob kredensial terenkripsi untuk `/Redeem/CommonRedeem` (disiapkan, belum dipakai Probe saat ini) | Base64, ~88 karakter |
+| `membertoken_rsa` | Kunci publik RSA untuk `/Member/Token`, XML `<RSAKeyValue>` | ~415 karakter |
+| `commonvalidate_rsa` | Kunci publik RSA untuk `/Redeem/CommonValidate`, XML `<RSAKeyValue>` | ~415 karakter |
 
-## 代码怎么用
+Pada branch `feat/direct-common-redeem` ada field ketujuh, `commonredeem_rsa`, untuk endpoint `/Redeem/CommonRedeem`.
 
-`common_validate_probe.py`：
+## Cara kode memakainya
+
+`common_validate_probe.py`:
 
 1. `kv_get(kvbox_key, "CommonValidate", commonvalidate_secret)` → `Id/Key`
-2. 随机 AES-GCM key 加密 `{SN, Model, Project}`
-3. 用 `commonvalidate_rsa` RSA-OAEP 加密 AES key
-4. 发请求、解密响应，得到 `Events` / `Result` / `Location`
+2. Enkripsi `{SN, Model, Project}` dengan AES-GCM dan kunci acak
+3. Enkripsi kunci AES dengan RSA-OAEP memakai `commonvalidate_rsa`
+4. Kirim request, dekripsi respons, dapat `Events` / `Result` / `Location`
 
-`member_token_probe.py` 同理，只是走 `/Member/Token`，并从 SSO 日志取 ticket。
+`member_token_probe.py` serupa, lewat `/Member/Token`, dan mengambil ticket dari log SSO.
 
-## 怎么补
+## Cara mengisi
 
-每个用户必须从**自己本机的 MyASUS 客户端**提取这六个值；不同版本会变，不能抄别人的。
-填好后放在脚本同目录：`kv_extract.json`。
-`.gitignore` 已忽略它，不要提交。
+Tiap pengguna **harus mengambil keenam nilai itu dari client MyASUS di mesin sendiri**; nilai bisa berubah antarversi, jangan menyalin punya orang lain.
 
-验证：
+Setelah diisi, letakkan di folder yang sama dengan script: `kv_extract.json`.
+
+`.gitignore` sudah mengabaikannya; jangan di-commit.
+
+Verifikasi:
 
 ```powershell
 python common_validate_probe.py --sn <SN> --model <MODEL>
 ```
 
-## 给 AI 的说明
+## Catatan untuk AI
 
-这是一个 6-key JSON 对象；值是 opaque string/XML，不要编造。
-能从本机客户端提取就填；不能提取就跳过 Probe，直接用 UI worker。
-不要上传真实值。
+Ini objek JSON berisi 6 field; valuenya berupa string/XML opaque, **jangan mengarangnya**.
+
+Kalau bisa diekstrak dari client lokal, isi; kalau tidak, lewati Probe dan langsung pakai worker UI.
+
+Jangan upload nilai asli.
