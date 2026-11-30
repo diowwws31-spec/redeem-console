@@ -22,6 +22,7 @@
 | `redeem_loop.ps1` | UI 自动化 worker：点 Redeem、填 CN、提交；成功后抓剪贴板、保存链接、停止 |
 | `common_validate_probe.py` | 可选 Probe：直接请求 `CommonValidate`，返回 Plus/Pro |
 | `watch_all_models.py` | 可选多实例看守器：App 新建 `UserCenterPluginModel` 时保持所有实例 |
+| `KV_EXTRACT.md` / `kv_extract.example.json` | 可选 Probe 配置说明与脱敏模板；真实 `kv_extract.json` 不入库 |
 
 ## 环境
 
@@ -44,12 +45,18 @@ python myasus_dashboard.py --port 8765
 
 打开 `http://127.0.0.1:8765`。
 
+## Probe 配置（可选）
+
+`common_validate_probe.py` / `member_token_probe.py` 需要 `kv_extract.json`。仓库只提供脱敏模板 `kv_extract.example.json` 和说明 `KV_EXTRACT.md`；真实值必须从你自己本机的 MyASUS 客户端提取，不能提交。
+
+没有 `kv_extract.json` 时，`/api/probe` 会失败，但切号、UI worker、链接抓取不受影响。
+
 ## 工作流
 
 1. **Probe（可选）**：输入 `SN + 型号`，点“查询券类型”。
    - `Gemini_AI_Pro` → Pro；
    - `Google_AI_Plus` → Plus；
-   - `RedeemState=1` 可兑换；`RedeemState=3` 已请求/已兑换/锁定，不要继续。
+   - `RedeemState=1` 可兑换；`2` 已兑换/已领取；`4` 异常/中断（可重试）；其他值按锁定/异常处理。
 2. **切换目标**：输入 `SN + 型号 + CN`，点“切换目标”。
 3. **确认券页**：MyASUS 会员中心 → Member exclusive coupons，确认显示目标券。
 4. **开始兑换**：设置间隔、次数（0=无限）、提交前停留，点“开始兑换”。
@@ -74,7 +81,7 @@ python myasus_dashboard.py --port 8765
 
 ## 不包含的内容
 
-- `kv_extract.json`：ASUS App 的 KVBox/RSA/ApiSecret，用于 Probe；**不包含在本仓库**。没有它时 `/api/probe` 会失败，控制台其余功能不受影响。
+- `kv_extract.json`：ASUS App 的 KVBox/RSA/ApiSecret，用于 Probe；**不包含在本仓库**。格式见 `kv_extract.example.json`，说明见 `KV_EXTRACT.md`；没有它时 `/api/probe` 会失败，控制台其余功能不受影响。
 - `daemon_config.json`、日志、`activation_link_*.txt`、`appsettings*`、`member_token*`、个人设备表/SN/CN/链接。
 
 ## 已知限制

@@ -10,7 +10,7 @@
 
 - MyASUS 正在运行并已登录。
 - 注入守护器和控制台正在运行。
-- 如果要用 Probe，`kv_extract.json` 必须存在（ASUS App 密钥，不包含在本仓库，勿公开）。
+- 如果要用 Probe，`kv_extract.json` 必须存在（ASUS App 密钥，不包含在本仓库，勿公开）；格式见 `kv_extract.example.json`，说明见 `KV_EXTRACT.md`。
 
 ## 标准流程
 
@@ -31,7 +31,7 @@ Content-Type: application/json
 
 - `Gemini_AI_Pro` = Pro
 - `Google_AI_Plus` = Plus
-- `redeem_state`: `1` = 可兑换；`3` = 已请求/已兑换/锁定，立即停止。
+- `redeem_state`: `1` = 可兑换；`2` = 已兑换/已领取；`4` = 异常/中断（可重试）；其他值按锁定/异常处理。
 
 ### 2) 切换注入目标
 

@@ -12,6 +12,8 @@
 - [ ] 设备表 / `待办.md` / `新建 文本文档.txt`
 - [ ] `tools/cecil/`、`tools/dnspy/`、`__pycache__/`、`*.pyc`
 
+`kv_extract.example.json` 和 `KV_EXTRACT.md` 可以提交；提交前确认模板里只有占位符，没有真实 `kvbox_key`、`*_secret`、RSA 公钥。
+
 ## 2. 提交前搜索个人信息
 
 在仓库根目录搜索（把示例换成你自己的值）：
