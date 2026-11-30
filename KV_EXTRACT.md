@@ -19,6 +19,7 @@
 | `commonredeem_secret` | `/Redeem/CommonRedeem` 的加密凭据 blob（预留，当前 Probe 未用） | Base64，约 88 字符 |
 | `membertoken_rsa` | `/Member/Token` 的 RSA 公钥，XML `<RSAKeyValue>` | 约 415 字符 |
 | `commonvalidate_rsa` | `/Redeem/CommonValidate` 的 RSA 公钥，XML `<RSAKeyValue>` | 约 415 字符 |
+| `commonredeem_rsa` | `/Redeem/CommonRedeem` 的 RSA 公钥，XML `<RSAKeyValue>` | 约 415 字符 |
 
 ## 代码怎么用
 
@@ -45,6 +46,6 @@ python common_validate_probe.py --sn <SN> --model <MODEL>
 
 ## 给 AI 的说明
 
-这是一个 6-key JSON 对象；值是 opaque string/XML，不要编造。
+这是一个 7-key JSON 对象；值是 opaque string/XML，不要编造。
 能从本机客户端提取就填；不能提取就跳过 Probe，直接用 UI worker。
 不要上传真实值。

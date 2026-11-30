@@ -91,6 +91,12 @@ python myasus_dashboard.py --port 8765
 - `Member/Token` 可能按账号/接口限流（429）；不要无间隔硬刷，必要时暂停后重试。
 - Probe 依赖 ASUS App 内部接口/密钥，可能随版本失效。
 
+## 实验：直连 CommonRedeem（分支 `feat/direct-common-redeem`）
+
+`common_redeem_probe.py` 直接请求 ASUS `/api/Redemption/Event/Redeem`，不驱动 MyASUS UI。默认 dry-run，只有加 `--confirm` 才会提交；需要 `kv_extract.json` 里的 `commonredeem_rsa`。
+
+实测注意：它仍然要过 `MemberToken`，账号级 429 时同样会失败；这不是 UI 层能绕过的。
+
 ## GitHub 发布风险
 
 - GitHub 不会预先审核仓库，但 ASUS/Google 的投诉、abuse 举报、DMCA/商标/ToS 问题可能导致仓库被 disable，严重时账号有风险。
